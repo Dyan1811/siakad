@@ -7,46 +7,38 @@
 namespace App\Http\Requests;
 
 use App\Models\Dosen;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class DosenRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     /** Otorisasi ditangani middleware role:admin pada route. */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         // nule saat tambah (POST), model Dosen saat ubah (PUT/PATH)
-        $id = $this->route('dosen')->id;
+        $id = $this->route('dosen')?->id;
 
         //Patch: kolom yang tidak dikirim dilewati; POST dan PUT: Wajib
         $wajib = $this->isMethod('PATCH') ? ['sometimes', 'required'] : ['required'];
 
         return [
-            'nind' => [...$wajib, 'string', 'max:20',
+            'nidn' => [...$wajib, 'string', 'max:20',
                 Rule::unique(Dosen::class, 'nidn')->ignore($id)],
             'nama' => [...$wajib, 'string', 'max:120'],
             'email' => [...$wajib, 'email', 'max:120',
                 Rule::unique(Dosen::class, 'email')->ignore($id)],
             'telepon' => ['nullable', 'string', 'max:20'],
-            'alamat' => ['nullable', 'string', 'max:20'],
+            'alamat' => ['nullable', 'string', 'max:500'],
             'jabatan_fungsional' => [...$wajib, 'string', 'max:100'],
         ];
     }
 
-    public function message(); array
+    public function messages(): array
     {
         return [
             'nidn.required' => 'NIDN wajib diisi.',

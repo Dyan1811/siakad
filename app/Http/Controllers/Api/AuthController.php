@@ -51,6 +51,14 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
+        return response()->json(['data' => $this->profil($request->user())]);
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        // hanya token yang sedang dipakai yang dicabut
+        $request->user()->currentAccessToken()->delete();
+        
         return response()->json(['message' => 'Logout berhasil. Token sudah dicabut.']);
     }
 
