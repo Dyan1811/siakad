@@ -26,7 +26,7 @@ class DosenApiTest extends TestCase
             );
         }
 
-        parent::setup();
+        parent::setUp();
     }
 
     private function loginSebagai(string $role): User 

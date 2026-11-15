@@ -38,7 +38,11 @@ class AuthController extends Controller
         }
 
         $kedaluwarsa = now()->addHours(8);
-        $token = $user->createToken($data['device_name'], ['*'], $kedaluwarsa);
+        $abilities= $user->role === 'admin'
+            ? ['dosen:read', 'dosen:write']
+            : ['dosen:read'];
+
+        $token = $user->createToken($data['device_name'], $abilities, $kedaluwarsa);
 
         return response()->json([
             'message' => 'Login berhasil.',

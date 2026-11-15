@@ -3,17 +3,16 @@
 /**
  * NAME :Rian Firmansyah
  * NIM  : 3202416045
- * DATE : 4/11/2026
+ * DATE : 15/11/2026
  */
 
 namespace App\Http\Controllers;
 
 use App\Models\Dosen;
+use App\Http\Requests\DosenRequest;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -43,9 +42,9 @@ class DosenController extends Controller
         return view('dosen.create', ['dosen' => new Dosen()]);
     }
 
-    public function store(request $request): RedirectResponse
+    public function store(DosenRequest $request): RedirectResponse
     {
-        $dosen = Dosen::create($this->validated($request));
+        $dosen = Dosen::create($request->validated());
 
         return redirect()
             ->route('dosen.index')
@@ -62,9 +61,9 @@ class DosenController extends Controller
         return view('dosen.edit', compact('dosen'));
     }
 
-    public function update(Request $request, Dosen $dosen): RedirectResponse
+    public function update(DosenRequest $request, Dosen $dosen): RedirectResponse
     {
-        $dosen->update($this->validated($request, $dosen));
+        $dosen->update($request->validated());
 
         return redirect()
             ->route('dosen.index')
@@ -84,35 +83,6 @@ class DosenController extends Controller
 
         return response()->json([
             'message' => 'Data dosen ' . $dosen->nama . ' berhasil dihapus.',
-        ]);
-    }
-
-    /**Aturan validasi bersama untuk store dan update. */
-    private function validated(Request $request, ?Dosen $dosen = null): array
-    {
-        return $request->validate([
-            'nidn' => ['required', 'string', 'max:10',
-                Rule::unique(Dosen::class, 'nidn')->ignore($dosen?->id)],
-            'nama' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:100',
-                Rule::unique(Dosen::class, 'email')->ignore($dosen?->id)],
-            'telepon' => ['nullable', 'string', 'max:20'],
-            'alamat' => ['nullable', 'string', 'max:500'],
-            'jabatan_fungsional' => ['required', 'string', 'max:100'],
-        ], [
-            'nidn.required' => 'NIDN wajib diisi.',
-            'nidn.max' => 'NIDN maksimal 10 karakter.',
-            'nidn.unique' => 'NIDN sudah dipakai dosen lain.',
-            'nama.required' => 'Nama dosen wajib diisi.',
-            'nama.max' => 'Nama dosen maksimal 100 karakter.',
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'email.max' => 'Email maksimal 100 karakter.',
-            'email.unique' => 'Email sudah dipakai dosen lain.',
-            'telepon.max' => 'Nomor telepon maksimal 20 karakter.',
-            'alamat.max' => 'Alamat maksimal 500 karakter.',
-            'jabatan_fungsional.required' => 'Jabatan fungsional wajib dipilih.',
-            'jabatan_fungsional.max' => 'Jabatan fungsional maksimal 100 karakter.',
         ]);
     }
 }
